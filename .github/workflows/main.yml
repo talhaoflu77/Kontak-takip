@@ -8,8 +8,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Projeyi indir
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Java kur
         uses: actions/setup-java@v4
@@ -22,15 +21,42 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Android dosya yapısını oluştur
+      - name: Android proje dosyalarını oluştur
         run: |
           mkdir -p app/src/main/java/com/kontak/subetakip
           mkdir -p app/src/main/res/values
           mkdir -p app/src/main/assets
-          cp AndroidManifest.xml app/src/main/
-          cp MainActivity.java app/src/main/java/com/kontak/subetakip/
-          cp index.html app/src/main/assets/
-          cp styles.xml app/src/main/res/values/
+
+          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp MainActivity.java app/src/main/java/com/kontak/subetakip/MainActivity.java
+          cp index.html app/src/main/assets/index.html
+          cp styles.xml app/src/main/res/values/styles.xml
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = 'KontakSubeTakibi'
+          include ':app'
+          EOF
+
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.6.1' apply false
+          }
+          EOF
+
           cat > app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
