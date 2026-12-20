@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kontak">
+<title>Kontak & Şube Takibi</title>
+<meta name="claude:search" content="Araç kontak açılış/kapanış saatlerini, mesai süresini ve şube giriş-çıkışlarını kaydeden mobil takip sayfası. Aylık şube ziyaret planı takvimi (günde 2 şubeye kadar) ve şube notları içerir. Mesai günlüğü veya saha ziyaret planlayıcısı gibi kullanılır.">
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--ink:#1e293b;--mut:#64748b;--line:#e2e8f0;--brand:#2563eb;--navy:#0f172a;--green:#059669;--greenbg:#ecfdf5;--greenln:#a7f3d0;--red:#dc2626;--redbg:#fef2f2;--redln:#fecaca;--amber:#b45309;--amberbg:#fffbeb;--amberln:#fde68a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:960px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+header{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:15px;margin:0;font-weight:800;letter-spacing:.2px}
+header small{display:block;font-size:11px;color:#94a3b8;font-weight:600;margin-top:2px}
+#clock{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.banner{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px;border:1px solid #334155;box-shadow:0 8px 24px rgba(15,23,42,.18)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.12);color:#93c5fd;margin-bottom:8px}
+.pill.on{background:rgba(16,185,129,.2);border:1px solid rgba(52,211,153,.4);color:#6ee7b7}
+.pill.on i{width:8px;height:8px;border-radius:50%;background:#34d399;display:inline-block;animation:pulse 1.4s infinite}
+.pill.done{background:rgba(59,130,246,.2);border:1px solid rgba(96,165,250,.4);color:#93c5fd}
+@keyframes pulse{50%{opacity:.35}}
+.banner h2{margin:0;font-size:18px;font-weight:800}
+.banner p{margin:4px 0 0;font-size:12px;color:#cbd5e1}
+.big{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;color:#6ee7b7;line-height:1.1;margin-top:6px}
+.g{color:#34d399}.r{color:#f87171}
+.btn{border:0;cursor:pointer;font:inherit;font-weight:800;border-radius:14px;padding:14px 18px;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.b-green{background:#10b981}.b-red{background:var(--red)}.b-blue{background:var(--brand)}.b-dark{background:#1e293b}.b-ghost{background:rgba(255,255,255,.12)}.b-slate{background:#e2e8f0;color:#334155}
+.btn.sm{padding:8px 12px;font-size:12px;border-radius:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card h3{margin:0;font-size:14px;font-weight:800}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:#f1f5f9;color:var(--mut)}
+.badge.in{background:var(--greenbg);color:#065f46;border:1px solid var(--greenln)}
+select,input[type=date],input[type=time],textarea{font:inherit;width:100%;border:2px solid #cbd5e1;border-radius:12px;padding:12px;font-size:15px;font-weight:700;background:#fff;color:var(--ink);outline:none}
+select{border-color:#bfdbfe;color:#1d4ed8}
+select:focus,input:focus,textarea:focus{border-color:var(--brand)}
+select:disabled{opacity:.7;background:#f8fafc}
+.branches{display:flex;gap:8px;flex-direction:column;margin-top:12px}
+@media(min-width:560px){.branches{flex-direction:row}.branches select{width:230px}.branches .btn{flex:1}}
+.visit{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-top:8px;font-size:12.5px}
+.visit .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-weight:700;border:1px solid;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.t-in{background:var(--greenbg);color:#047857;border-color:var(--greenln)}
+.t-out{background:var(--redbg);color:#b91c1c;border-color:var(--redln)}
+.t-now{background:var(--amberbg);color:var(--amber);border-color:var(--amberln)}
+.t-dur{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.x{border:0;background:none;cursor:pointer;font-size:14px;padding:4px 6px;color:#94a3b8}
+.x:hover{color:var(--red)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:10px;text-transform:uppercase;font-weight:800;color:var(--mut)}
+.stat span{display:block;font-size:18px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+details{padding:0}
+summary{cursor:pointer;padding:14px;font-weight:800;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+.form{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px}
+label.l{display:block;font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;margin-bottom:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border-radius:12px;padding:10px;border:1px solid}
+.box.s{background:var(--greenbg);border-color:var(--greenln)}.box.e{background:var(--redbg);border-color:var(--redln)}
+.box .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:10px;font-weight:800;text-transform:uppercase}
+.box.s .h{color:#065f46}.box.e .h{color:#991b1b}
+.box button{border:0;color:#fff;font-weight:800;font-size:10px;border-radius:6px;padding:3px 8px;cursor:pointer}
+.box.s button{background:#059669}.box.e button{background:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-weight:700;font-size:11px;border-radius:8px;padding:5px 9px;cursor:pointer}
+.hist{overflow:hidden;padding:0}
+.hist .top{padding:12px 14px;background:#f8fafc;border-bottom:1px solid var(--line)}
+.day{padding:12px 14px;border-bottom:1px solid #f1f5f9;display:flex;flex-direction:column;gap:8px}
+.day:last-child{border-bottom:0}
+.day .acts{display:flex;gap:6px;flex-wrap:wrap}
+.small{font-size:12px;color:#475569;font-weight:500;line-height:1.5}
+.empty{padding:36px 10px;text-align:center;color:#94a3b8;font-size:12px}
+.wrap{padding-bottom:96px}
+.tabpane{display:flex;flex-direction:column;gap:12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;z-index:20}
+nav button{flex:1;border:0;background:none;font:inherit;font-weight:800;font-size:12px;color:#94a3b8;padding:8px 4px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button b{font-size:19px;line-height:1}
+nav button.on{background:#eff6ff;color:var(--brand)}
+.hint{margin-top:10px;font-size:12.5px;font-weight:700;color:#334155;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.notebox{margin-top:10px;background:var(--amberbg);border:1px solid var(--amberln);border-radius:12px;padding:10px 12px;font-size:13px;color:#78350f;white-space:pre-wrap;line-height:1.5}
+.notebox h4{margin:0 0 4px;font-size:11px;text-transform:uppercase;font-weight:800;color:var(--amber)}
+.linkbtn{border:0;background:none;color:var(--brand);font:inherit;font-weight:800;font-size:12px;cursor:pointer;padding:0;text-decoration:underline}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:50;display:none;align-items:flex-end;justify-content:center;padding:12px}
+.sheet{background:#fff;border-radius:20px;padding:18px;width:100%;max-width:520px;max-height:80vh;overflow:auto;display:flex;flex-direction:column;gap:12px;margin-bottom:env(safe-area-inset-bottom)}
+.sheet h2{margin:0;font-size:18px;font-weight:800}
+.sheet .nt{white-space:pre-wrap;background:var(--amberbg);border:1px solid var(--amberln);border-radius:12px;padding:12px;font-size:15px;line-height:1.55;color:#78350f}
+@media(min-width:700px){.modal{align-items:center}}
+.todaycard{border-radius:18px;overflow:hidden;border:2px solid #fecdd3;background:#fff}
+.todaycard .hd{background:linear-gradient(135deg,#e11d48,#f43f5e);color:#fff;padding:12px 16px}
+.todaycard .hd small{font-size:11px;font-weight:800;text-transform:uppercase;opacity:.9}
+.todaycard .hd div{font-size:22px;font-weight:800;margin-top:2px}
+.todaycard .bd{padding:12px 16px}
+.cov{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+@media(min-width:700px){.cov{grid-template-columns:repeat(5,1fr)}}
+.cov div{border:1px solid;border-radius:10px;padding:6px 9px}
+.cov b{font-size:12px;display:block}.cov span{font-size:10.5px;font-weight:600;color:#475569}
+.cov .ok{background:var(--greenbg);border-color:var(--greenln)}.cov .no{background:var(--redbg);border-color:var(--redln)}.cov .no b{color:#b91c1c}
+.wk{font-size:10px;font-weight:800;color:#94a3b8;margin:10px 0 4px}
+.crow{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:6px}
+.crow.today{border-color:#fda4af;background:#fff1f2}
+.crow.past{opacity:.7}
+.dn{width:42px;text-align:center;line-height:1.1;flex-shrink:0}
+.dn small{display:block;font-size:9px;font-weight:800;text-transform:uppercase;color:#94a3b8}
+.dn b{font-size:17px}
+.crow.today .dn small,.crow.today .dn b{color:#e11d48}
+.crow select{padding:8px;font-size:13px;border-width:1px;border-color:#e2e8f0;color:var(--ink);flex:1;min-width:0}
+.crow select.has{color:#1d4ed8;border-color:#bfdbfe;background:#eff6ff}
+.crow select.free{color:#92400e}
+.crow .sels{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.crow .sels .r2{display:flex;gap:4px;align-items:center}
+.crow .add2{border:1px dashed #bfdbfe;background:#fff;color:#1d4ed8;font:inherit;font-size:11px;font-weight:800;border-radius:8px;padding:4px 8px;cursor:pointer;align-self:flex-start}
+.crow .tags{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.mini{font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;white-space:nowrap}
+.m-ok{background:#d1fae5;color:#065f46}.m-miss{background:#fef3c7;color:#92400e}
+.nlist .it{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;cursor:pointer;background:#fff}
+.nlist .it b{font-size:12.5px}.nlist .it div{font-size:12px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+textarea.nt-in{min-height:150px;font-weight:500;font-size:15px;line-height:1.5;resize:vertical}
+
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🚗 Kontak & Şube Takibi</h1><small id="today"></small></div>
+  <div id="clock">--:--</div>
+</header>
+
+<div class="wrap">
+<div id="tabKontak" class="tabpane">
+  <!-- Sabah kontak / akşam kapanış -->
+  <div class="banner" id="banner"></div>
+
+  <!-- Şube giriş / çıkış -->
+  <div class="card">
+    <div class="row">
+      <h3>📍 Şube Giriş / Çıkış</h3>
+      <span class="badge" id="visitBadge">Şubede değilsiniz</span>
+    </div>
+    <div class="branches">
+      <select id="branchSel">
+        <option value="">Şube seçin...</option>
+        <option>Yalova</option><option>İnegöl</option><option>Yıldırım</option><option>Altıparmak</option>
+        <option>Nilüfer</option><option>Balıkesir</option><option>Altıeylül</option><option>Edremit</option>
+        <option>Bandırma</option><option>Çanakkale</option><option>Merkez / Ofis</option>
+      </select>
+      <button class="btn b-green" id="visitBtn" onclick="toggleVisit()">ŞUBEYE GİRDİM</button>
+    </div>
+    <div id="planHint"></div>
+    <div id="liveVisit"></div>
+    <div id="liveNotes"></div>
+    <div id="todayVisits"></div>
+  </div>
+
+  <!-- İstatistik -->
+  <div class="stats">
+    <div class="stat"><b>Kayıtlı Gün</b><span id="stDays">0 Gün</span></div>
+    <div class="stat"><b style="color:#2563eb">Toplam Mesai</b><span id="stTotal" style="color:#1d4ed8">0 sa 0 dk</span></div>
+    <div class="stat"><b style="color:#059669">Günlük Ort.</b><span id="stAvg" style="color:#059669">0 sa 0 dk</span></div>
+    <div class="stat"><b style="color:#7c3aed">Bugün Şubede</b><span id="stBranch" style="color:#6d28d9">0 sa 0 dk</span></div>
+  </div>
+
+  <!-- Manuel kayıt -->
+  <details class="card" id="formBox">
+    <summary><span>✏️ Manuel Kayıt / Düzenle</span><span class="badge" id="formBadge">Yeni / Güncel</span></summary>
+    <div class="form">
+      <input type="hidden" id="editId">
+      <div><label class="l">Tarih</label><input type="date" id="fDate"></div>
+      <div class="two">
+        <div class="box s"><div class="h"><span>🔑 Kontak Açılış</span><button type="button" onclick="nowTo('fStart')">Şimdi</button></div><input type="time" id="fStart"></div>
+        <div class="box e"><div class="h"><span>🛑 Kontak Kapanış</span><button type="button" onclick="nowTo('fEnd')">Şimdi</button></div><input type="time" id="fEnd"></div>
+      </div>
+      <div>
+        <label class="l">Rota / Not</label>
+        <div class="chips" id="chips"></div>
+        <textarea id="fRoute" rows="2" placeholder="Örn: Yalova -> Yıldırım -> Nilüfer"></textarea>
+      </div>
+      <div class="two">
+        <button class="btn b-blue" id="saveBtn" onclick="saveShift(false)">💾 Kaydet</button>
+        <button class="btn b-green" onclick="saveShift(true)">Kaydet & WP</button>
+      </div>
+      <button class="btn b-slate hidden" id="cancelBtn" onclick="cancelEdit()" style="display:none">Düzenlemeyi İptal Et</button>
+    </div>
+  </details>
+
+  <!-- Geçmiş -->
+  <div class="card hist">
+    <div class="top row">
+      <h3>🕘 Geçmiş</h3>
+      <div class="row" style="gap:6px">
+        <button class="btn sm b-green" onclick="bulkWA()">Toplu WP</button>
+        <button class="btn sm b-dark" onclick="exportCSV()">Excel İndir</button>
+      </div>
+    </div>
+    <div id="hist"></div>
+  </div>
+</div>
+
+<div id="tabPlan" class="tabpane" style="display:none">
+  <div class="row">
+    <h3 style="font-size:16px">🗓 Şube Ziyaret Planı</h3>
+    <div class="row" style="gap:6px">
+      <button class="btn sm b-slate" onclick="planShift(-1)">‹</button>
+      <b id="planLabel" style="min-width:108px;text-align:center;font-size:13px"></b>
+      <button class="btn sm b-slate" onclick="planShift(1)">›</button>
+    </div>
+  </div>
+  <div id="planToday"></div>
+  <div class="card">
+    <div class="row"><h3>Aylık Kapsama</h3><span class="badge" id="covBadge"></span></div>
+    <div class="cov" id="planCov"></div>
+  </div>
+  <div class="card">
+    <h3>Aylık Takvim <span class="small" style="font-weight:600">(her güne şube seç • istersen 2 şube)</span></h3>
+    <div id="planCal"></div>
+  </div>
+  <div class="card" id="notesCard">
+    <div class="row"><h3>📝 Şube Notları</h3><span class="badge" id="noteSaved">Şubeye girince otomatik açılır</span></div>
+    <div style="margin-top:10px"><select id="noteBranch" onchange="loadNote()"></select></div>
+    <textarea id="noteText" class="nt-in" style="margin-top:10px" placeholder="Bu şubeye girdiğinde karşına çıkacak notlar... (yapılacaklar, personel, eksikler)" oninput="saveNote()"></textarea>
+    <div class="nlist" id="noteList"></div>
+  </div>
+</div>
+</div>
+
+<nav>
+  <button id="navKontak" class="on" onclick="switchTab('kontak')"><b>🔑</b>Kontak</button>
+  <button id="navPlan" onclick="switchTab('plan')"><b>🗓</b>Plan & Notlar</button>
+</nav>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet">
+    <h2 id="mTitle"></h2>
+    <div class="nt" id="mBody"></div>
+    <div class="two">
+      <button class="btn b-slate" onclick="goEditNote()">✏️ Notu Düzenle</button>
+      <button class="btn b-blue" onclick="closeModal()">Tamam</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="dlg">
+  <div class="sheet">
+    <h2 id="dTitle"></h2>
+    <div class="nt" id="dMsg"></div>
+    <input id="dInput" class="nt-in" style="margin-top:10px;display:none" type="text">
+    <div class="two" style="margin-top:12px">
+      <button class="btn b-slate" id="dCancel" type="button">İptal</button>
+      <button class="btn b-blue" id="dOk" type="button">Tamam</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Sayfa içi diyalog (alert/confirm/prompt yerine)
+function dlg(o){return new Promise(res=>{
+  const m=document.getElementById('dlg'),inp=document.getElementById('dInput'),ok=document.getElementById('dOk'),cn=document.getElementById('dCancel');
+  document.getElementById('dTitle').textContent=o.title||'';
+  document.getElementById('dMsg').textContent=o.msg||'';
+  inp.style.display=o.input?'block':'none';inp.value=o.value||'';
+  ok.textContent=o.ok||'Tamam';cn.textContent=o.cancel||'İptal';cn.style.display=o.alert?'none':'flex';
+  m.style.display='flex';
+  const done=v=>{m.style.display='none';ok.onclick=null;cn.onclick=null;res(v)};
+  ok.onclick=()=>done(o.input?inp.value:true);
+  cn.onclick=()=>done(o.input?null:false);
+  if(o.input)setTimeout(()=>inp.focus(),50);
+})}
+const BRANCHES=['Merkez / Ofis','Yalova','İnegöl','Yıldırım','Altıparmak','Nilüfer','Balıkesir','Altıeylül','Edremit','Bandırma','Çanakkale'];
+const WP_PHONE='905400776128';
+
+// ---- Depolama (ana ASISTAN dosyasıyla aynı anahtarlar) ----
+function load(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}}
+let shifts=load('echo_shift_logs');
+let visits=load('echo_branch_visits');
+function save(){try{localStorage.setItem('echo_shift_logs',JSON.stringify(shifts));localStorage.setItem('echo_branch_visits',JSON.stringify(visits))}catch(e){}}
+
+// ---- Yardımcılar ----
+const pad=n=>String(n).padStart(2,'0');
+const todayIso=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const nowHM=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const trDate=s=>{const p=(s||'').split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0]}`:s};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mins(a,b){if(!a||!b)return 0;const[h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);if([h1,m1,h2,m2].some(isNaN))return 0;let d=h2*60+m2-(h1*60+m1);if(d<0)d+=1440;return d}
+const txt=m=>!m||m<=0?'0 sa 0 dk':`${Math.floor(m/60)} sa ${m%60} dk`;
+function nowTo(id){document.getElementById(id).value=nowHM()}
+const $=id=>document.getElementById(id);
+
+// ---- Kontak ----
+function startToday(){
+  const t=todayIso(),n=nowHM();let r=shifts.find(x=>x.dateRaw===t);
+  if(r){r.startTime=n;r.endTime=''}else shifts.unshift({id:Date.now(),dateRaw:t,dateFormatted:trDate(t),startTime:n,endTime:'',route:''});
+  save();render();
+}
+async function endToday(){
+  const t=todayIso(),n=nowHM();let r=shifts.find(x=>x.dateRaw===t);
+  const open=openVisit();
+  if(open){const yes=await dlg({title:'Kontak kapatılıyor',msg:open.branch+' şubesinden çıkış da yapılsın mı?',ok:'Çıkış yap',cancel:'Sadece kontağı kapat'});
+    if(yes){open.outTime=n;open.outDateRaw=t}}
+  if(r)r.endTime=n;else shifts.unshift({id:Date.now(),dateRaw:t,dateFormatted:trDate(t),startTime:n,endTime:n,route:''});
+  save();render();
+}
+function saveShift(wa){
+  const eid=$('editId').value,d=$('fDate').value||todayIso(),s=$('fStart').value,e=$('fEnd').value,r=$('fRoute').value.trim();
+  if(!s){dlg({msg:'En azından kontak açılış saatini girin.',alert:true});return}
+  let id=Date.now(),rec=eid?shifts.find(x=>x.id==eid):shifts.find(x=>x.dateRaw===d);
+  if(rec){Object.assign(rec,{dateRaw:d,dateFormatted:trDate(d),startTime:s,endTime:e,route:r});id=rec.id}
+  else shifts.unshift({id,dateRaw:d,dateFormatted:trDate(d),startTime:s,endTime:e,route:r});
+  save();cancelEdit();render();if(wa)sendWA(id);
+}
+function editShift(id){
+  const i=shifts.find(x=>x.id===id);if(!i)return;
+  $('editId').value=i.id;$('fDate').value=i.dateRaw;$('fStart').value=i.startTime||'';$('fEnd').value=i.endTime||'';$('fRoute').value=i.route||'';
+  $('formBadge').textContent=i.dateFormatted+' düzenleniyor';$('saveBtn').textContent='💾 Güncelle';$('cancelBtn').style.display='flex';
+  $('formBox').open=true;$('formBox').scrollIntoView({behavior:'smooth'});
+}
+function cancelEdit(){
+  $('editId').value='';$('fDate').value=todayIso();$('fStart').value='';$('fEnd').value='';$('fRoute').value='';
+  $('formBadge').textContent='Yeni / Güncel';$('saveBtn').textContent='💾 Kaydet';$('cancelBtn').style.display='none';
+}
+async function delShift(id){if(await dlg({msg:'Bu kontak kaydı silinsin mi?',ok:'Sil'})){shifts=shifts.filter(x=>x.id!==id);save();render()}}
+function addRoute(b){const el=$('fRoute');el.value=el.value.trim()?el.value.trim()+' -> '+b:b}
+
+// ---- Şube giriş/çıkış ----
+function openVisit(){const o=visits.filter(v=>!v.outTime);return o.length?o.sort((a,b)=>b.id-a.id)[0]:null}
+function toggleVisit(){
+  const o=openVisit(),n=nowHM();
+  if(o){o.outTime=n;o.outDateRaw=todayIso()}
+  else{
+    const b=$('branchSel').value;if(!b){dlg({msg:'Önce şubeyi seçin.',alert:true});return}
+    visits.push({id:Date.now(),dateRaw:todayIso(),branch:b,inTime:n,outTime:''});
+    // Kontak hiç açılmamışsa otomatik aç
+    if(!shifts.find(x=>x.dateRaw===todayIso()&&x.startTime)){startToday();notesOnEntry(b);return}
+    save();render();notesOnEntry(b);return;
+  }
+  save();render();
+}
+async function editVisit(id){
+  const v=visits.find(x=>x.id===id);if(!v)return;
+  const a=await dlg({title:v.branch,msg:'Giriş saati (SS:DD):',input:true,value:v.inTime});if(a===null)return;
+  const b=await dlg({title:v.branch,msg:'Çıkış saati (SS:DD) — şubedeyse boş bırakın:',input:true,value:v.outTime||''});if(b===null)return;
+  const ok=s=>s===''||/^([01]?\d|2[0-3]):[0-5]\d$/.test(s);
+  if(!/^([01]?\d|2[0-3]):[0-5]\d$/.test(a)||!ok(b)){dlg({msg:'Saat biçimi hatalı. Örn: 09:30',alert:true});return}
+  const f=s=>s?s.split(':').map((x,i)=>i?x:pad(+x)).join(':'):'';
+  v.inTime=f(a);v.outTime=f(b);if(v.outTime&&!v.outDateRaw)v.outDateRaw=v.dateRaw;
+  save();render();
+}
+async function delVisit(id){if(await dlg({msg:'Bu şube kaydı silinsin mi?',ok:'Sil'})){visits=visits.filter(v=>v.id!==id);save();render()}}
+function visitsFor(d){return visits.filter(v=>v.dateRaw===d).sort((a,b)=>a.id-b.id)}
+function visitsText(d){return visitsFor(d).map(v=>`${v.branch} ${v.inTime}-${v.outTime||'...'}`).join(', ')}
+function branchMinutes(d){return visitsFor(d).reduce((t,v)=>t+(v.outTime?mins(v.inTime,v.outTime):0),0)}
+function visitRow(v,showDel){
+  const dur=v.outTime?`<span class="tag t-dur">⏱ ${txt(mins(v.inTime,v.outTime))}</span>`:'';
+  return `<div class="visit"><div class="meta"><b>📍 ${esc(v.branch)}</b>
+    <span class="tag t-in">Giriş ${esc(v.inTime)}</span>
+    <span class="tag ${v.outTime?'t-out':'t-now'}">${v.outTime?'Çıkış '+esc(v.outTime):'Şubede'}</span>${dur}</div>
+    ${showDel?`<div style="white-space:nowrap"><button class="x" onclick="editVisit(${v.id})" title="Saati düzelt">✏️</button><button class="x" onclick="delVisit(${v.id})" title="Sil">🗑</button></div>`:''}</div>`;
+}
+
+// ---- Mesaj / dışa aktarma ----
+function sendWA(id){
+  const i=shifts.find(x=>x.id===id);if(!i)return;
+  const m=mins(i.startTime,i.endTime),vt=visitsText(i.dateRaw);
+  const msg=`🚗 *ARAÇ KONTAK & MESAİ BİLGİSİ*\n📅 *Tarih:* ${i.dateFormatted}\n🔑 *Sabah Kontak Açılış:* ${i.startTime}\n🛑 *Akşam Kontak Kapanış:* ${i.endTime||'Devam Ediyor'}\n⏱ *Toplam Mesai Süresi:* ${i.endTime?txt(m):'Mesai devam ediyor (Kontak Açık)'}`+(i.route?`\n📍 *Güzergah:* ${i.route}`:'')+(vt?`\n🏢 *Şube Giriş-Çıkış:* ${vt}`:'');
+  window.open(`https://api.whatsapp.com/send?phone=${WP_PHONE}&text=${encodeURIComponent(msg)}`,'_blank');
+}
+function bulkWA(){
+  if(!shifts.length){dlg({msg:'Kayıt yok.',alert:true});return}
+  const s=[...shifts].sort((a,b)=>b.dateRaw.localeCompare(a.dateRaw));let tot=0;
+  let msg=`🚗 *ARAÇ KONTAK & MESAİ DÖKÜMÜ (${s.length} Gün)*\n\n`;
+  s.forEach((i,k)=>{const m=mins(i.startTime,i.endTime);tot+=m;const vt=visitsText(i.dateRaw);
+    msg+=`${k+1}. *${i.dateFormatted}:* 🔑 ${i.startTime} - 🛑 ${i.endTime||'...'} (${i.endTime?txt(m):'Açık'})${i.route?' | 📍 '+i.route:''}${vt?' | 🏢 '+vt:''}\n`});
+  msg+=`\n⏱ *Toplam Mesai Süresi:* ${txt(tot)}`;
+  window.open(`https://api.whatsapp.com/send?phone=${WP_PHONE}&text=${encodeURIComponent(msg)}`,'_blank');
+}
+async function exportCSV(){
+  if(!shifts.length){dlg({msg:'Kayıt yok.',alert:true});return}
+  let c='Tarih,Sabah Kontak Acilis,Aksam Kontak Kapanis,Toplam Mesai,Subeler (giris-cikis),Rota\n';
+  [...shifts].sort((a,b)=>a.dateRaw.localeCompare(b.dateRaw)).forEach(i=>{
+    const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
+    c+=[i.dateFormatted,i.startTime,i.endTime||'-',i.endTime?txt(mins(i.startTime,i.endTime)):'Devam Ediyor',q(visitsText(i.dateRaw)),q(i.route)].join(',')+'\n';
+  });
+  try{
+    const dl=window.claude&&await window.claude.use('downloads');
+    if(!dl){dlg({msg:'Bu görünümde dosya indirme kullanılamıyor.',alert:true});return}
+    await dl.save({filename:'Kontak_Mesai_'+todayIso()+'.csv',data:new Blob(['\uFEFF'+c],{type:'text/csv;charset=utf-8;'})});
+  }catch(e){}
+}
+
+// ---- Çizim ----
+function render(){
+  const t=todayIso();
+  shifts.sort((a,b)=>b.dateRaw.localeCompare(a.dateRaw));
+  const rec=shifts.find(x=>x.dateRaw===t),b=$('banner');
+  if(!rec||!rec.startTime){
+    b.innerHTML=`<div><div class="pill">📅 Bugün: ${trDate(t)}</div><h2>Sabah Araç Kontağı Henüz Açılmadı</h2><p>Araca bindiğinizde tek dokunuşla açılış saatini kaydedin.</p></div>
+      <button class="btn b-green" style="padding:18px;font-size:16px" onclick="startToday()">🔑 SABAH KONTAK AÇ (ŞİMDİ)</button>`;
+  }else if(!rec.endTime){
+    b.innerHTML=`<div><div class="pill on"><i></i> KONTAK AÇIK • MESAİ DEVAM EDİYOR</div><h2>Sabah Kontak Açılış: <span class="g">${rec.startTime}</span></h2>
+      <div class="big" id="elapsed">${txt(mins(rec.startTime,nowHM()))}</div><p>Şu ana kadar geçen süre${rec.route?' • 📍 '+esc(rec.route):''}</p></div>
+      <button class="btn b-red" style="padding:18px;font-size:15px" onclick="endToday()">⏻ AKŞAM KONTAK KAPAT & MESAİYİ BİTİR</button>`;
+  }else{
+    b.innerHTML=`<div><div class="pill done">✔ BUGÜNKÜ MESAİ TAMAMLANDI (${trDate(t)})</div>
+      <h2>🔑 <span class="g">${rec.startTime}</span> &nbsp;|&nbsp; 🛑 <span class="r">${rec.endTime}</span></h2>
+      <div class="big" style="color:#93c5fd">${txt(mins(rec.startTime,rec.endTime))}</div><p>Toplam günlük mesai${rec.route?' • 📍 '+esc(rec.route):''}</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn b-green sm" onclick="sendWA(${rec.id})">Bugünü WP Gönder</button>
+      <button class="btn b-ghost sm" onclick="editShift(${rec.id})">Saatleri Düzenle</button>
+      <button class="btn b-ghost sm" onclick="startToday()">Kontağı Yeniden Aç</button></div>`;
+  }
+
+  // Şube kartı
+  const o=openVisit(),btn=$('visitBtn'),sel=$('branchSel'),bd=$('visitBadge');
+  if(o){
+    sel.value=o.branch;sel.disabled=true;btn.className='btn b-red';btn.textContent='ŞUBEDEN ÇIKTIM ('+o.branch+')';
+    bd.className='badge in';bd.textContent='🟢 '+o.branch+' • giriş '+o.inTime+(o.dateRaw!==t?' ('+trDate(o.dateRaw)+')':'');
+  }else{sel.disabled=false;btn.className='btn b-green';btn.textContent='ŞUBEYE GİRDİM';bd.className='badge';bd.textContent='Şubede değilsiniz'}
+  const td=visitsFor(t).reverse();
+  $('todayVisits').innerHTML=td.length?td.map(v=>visitRow(v,true)).join(''):'<p class="small" style="margin:10px 0 0;color:#94a3b8">Bugün için şube giriş/çıkış kaydı yok.</p>';
+
+  // İstatistik
+  let days=0,tot=0;shifts.forEach(i=>{if(i.startTime&&i.endTime){days++;tot+=mins(i.startTime,i.endTime)}});
+  $('stDays').textContent=days+' Gün';$('stTotal').textContent=txt(tot);$('stAvg').textContent=txt(days?Math.round(tot/days):0);
+
+  // Geçmiş
+  const h=$('hist');
+  if(!shifts.length)h.innerHTML='<div class="empty">🚗<br>Henüz kayıt yok.</div>';
+  else h.innerHTML=shifts.map(i=>{
+    const dur=i.endTime?`<span class="tag t-dur">⏱ ${txt(mins(i.startTime,i.endTime))}</span>`:`<span class="tag t-now">🟢 Kontak Açık</span>`;
+    const vs=visitsFor(i.dateRaw),bm=branchMinutes(i.dateRaw);
+    return `<div class="day"><div class="row"><div class="meta" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b>${esc(i.dateFormatted)}</b>
+      <span class="tag t-in">🔑 ${esc(i.startTime||'-')}</span><span class="tag t-out">🛑 ${esc(i.endTime||'Açık')}</span>${dur}</div>
+      <div class="acts"><button class="btn sm b-green" onclick="sendWA(${i.id})">WP</button><button class="x" onclick="editShift(${i.id})">✏️</button><button class="x" onclick="delShift(${i.id})">🗑</button></div></div>
+      ${i.route?`<div class="small">🛣 ${esc(i.route)}</div>`:''}
+      ${vs.length?`<div>${vs.map(v=>visitRow(v,false)).join('')}<div class="small" style="margin-top:6px">Şubelerde toplam: <b>${txt(bm)}</b></div></div>`:''}</div>`;
+  }).join('');
+  renderExtras();
+  tick();
+}
+
+// ---- Canlı sayaç ----
+function tick(){
+  const d=new Date();$('clock').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const t=todayIso(),rec=shifts.find(x=>x.dateRaw===t),el=$('elapsed');
+  if(el&&rec&&rec.startTime&&!rec.endTime)el.textContent=txt(mins(rec.startTime,nowHM()));
+  const o=openVisit();
+  $('liveVisit').innerHTML=o?`<div class="visit" style="background:var(--greenbg);border-color:var(--greenln);margin-top:10px;justify-content:space-between"><span><b>${esc(o.branch)}</b> şubesinde geçen süre</span><b style="font-size:20px;color:#047857;font-variant-numeric:tabular-nums">${txt(mins(o.inTime,nowHM()))}</b></div>`:'';
+  const live=o&&o.dateRaw===t?mins(o.inTime,nowHM()):0;
+  $('stBranch').textContent=txt(branchMinutes(t)+live);
+}
+
+// ================= PLAN & NOTLAR =================
+const ROUTE=['Yalova','Yıldırım','Altıparmak','Nilüfer','İnegöl','Balıkesir','Altıeylül','Bandırma','Edremit','Çanakkale'];
+const FREE='__free',OFF='__off';
+const MONTHS=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const DSHORT=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+function loadObj(k){try{const d=JSON.parse(localStorage.getItem(k));return d&&typeof d==='object'&&!Array.isArray(d)?d:{}}catch(e){return {}}}
+// Ana dosyayla aynı plan anahtarı: mevcut planın burada da görünür
+let plan=Object.assign({badBranches:[],stayLen:3,days:{},checks:{},notes:{},lastPopup:'',genSig:''},loadObj('echo_visit_plan'));
+if(!plan.days||typeof plan.days!=='object')plan.days={};
+let notes=loadObj('echo_branch_notes');
+function savePlan(){try{localStorage.setItem('echo_visit_plan',JSON.stringify(plan))}catch(e){}}
+function saveNotes(){try{localStorage.setItem('echo_branch_notes',JSON.stringify(notes))}catch(e){}}
+let planYM=todayIso().slice(0,7),modalBranch='';
+const dateOf=iso=>{const[y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d)};
+function workDays(ym){const[y,m]=ym.split('-').map(Number),out=[],n=new Date(y,m,0).getDate();for(let d=1;d<=n;d++){if(new Date(y,m-1,d).getDay()!==0)out.push(`${ym}-${pad(d)}`)}return out}
+const hasNote=b=>!!(notes[b]&&notes[b].trim());
+
+function switchTab(n){
+  $('tabKontak').style.display=n==='kontak'?'flex':'none';
+  $('tabPlan').style.display=n==='plan'?'flex':'none';
+  $('navKontak').className=n==='kontak'?'on':'';$('navPlan').className=n==='plan'?'on':'';
+  if(n==='plan')renderPlan();else render();
+  window.scrollTo(0,0);
+}
+function planShift(d){const[y,m]=planYM.split('-').map(Number),x=new Date(y,m-1+d,1);planYM=`${x.getFullYear()}-${pad(x.getMonth()+1)}`;renderPlan()}
+const show2=new Set();
+const dayBr=e=>e?[e.b,e.b2].filter(Boolean):[];
+function setPlanDay(iso,v){
+  const old=plan.days[iso];
+  if(!v){delete plan.days[iso];show2.delete(iso)}
+  else{plan.days[iso]={b:v,manual:true};if(old&&old.b2&&ROUTE.includes(v)&&old.b2!==v)plan.days[iso].b2=old.b2}
+  savePlan();renderPlan()
+}
+function setPlanDay2(iso,v){
+  const e=plan.days[iso];if(!e)return;
+  if(v&&v!==e.b){e.b2=v;show2.add(iso)}else{delete e.b2;show2.delete(iso)}
+  savePlan();renderPlan()
+}
+function open2(iso){show2.add(iso);renderPlan()}
+
+function renderPlan(){
+  const t=todayIso(),[y,m]=planYM.split('-').map(Number);
+  $('planLabel').textContent=MONTHS[m-1]+' '+y;
+
+  // Bugün kartı
+  const pe=plan.days[t],pt=$('planToday');
+  if(pe&&ROUTE.concat(['Merkez / Ofis']).includes(pe.b)){
+    const brs=dayBr(pe);
+    pt.innerHTML=`<div class="todaycard"><div class="hd"><small>Bugün • ${trDate(t)}</small><div>${brs.map(esc).join(' + ')} ${brs.length>1?'Şubeleri':'Şubesi'}</div></div><div class="bd">
+      ${brs.map(b=>hasNote(b)?`<div class="notebox" style="margin:0 0 8px"><h4>📝 ${esc(b)} notların</h4>${esc(notes[b])}</div>`:`<div class="small" style="margin-bottom:6px">${esc(b)} için not yok. <button class="linkbtn" onclick="editNoteFor('${b}')">Not ekle</button></div>`).join('')}</div></div>`;
+  }else if(pe&&pe.b===FREE)pt.innerHTML='<div class="card"><b>☕ Bugün: Serbest / Ofis günü</b></div>';
+  else if(pe&&pe.b===OFF)pt.innerHTML='<div class="card"><b>🏖 Bugün: İzin</b></div>';
+  else pt.innerHTML='<div class="card small">Bugün için plan seçilmemiş. Aşağıdaki takvimden bugüne şube seç.</div>';
+
+  // Kapsama
+  const vis={};visits.forEach(v=>{if((v.dateRaw||'').startsWith(planYM)){(vis[v.branch]=vis[v.branch]||new Set()).add(v.dateRaw)}});
+  const pl={};Object.keys(plan.days).filter(k=>k.startsWith(planYM)).forEach(k=>{dayBr(plan.days[k]).forEach(b=>{if(ROUTE.includes(b))pl[b]=(pl[b]||0)+1})});
+  let okc=0;
+  $('planCov').innerHTML=ROUTE.map(b=>{const n=pl[b]||0,r=vis[b]?vis[b].size:0,miss=!n&&!r;if(!miss)okc++;
+    return `<div class="${miss?'no':'ok'}"><b>${b}</b><span>${miss?'Planda yok':n+' gün planlı'+(r?' • '+r+' giriş':'')}</span></div>`}).join('');
+  $('covBadge').textContent=okc+'/'+ROUTE.length+' şube';
+  $('covBadge').className='badge'+(okc===ROUTE.length?' in':'');
+
+  // Takvim
+  const days=workDays(planYM),weeks=[];let cur=[];
+  days.forEach(iso=>{if(dateOf(iso).getDay()===1&&cur.length){weeks.push(cur);cur=[]}cur.push(iso)});
+  if(cur.length)weeks.push(cur);
+  const opts=v=>`<option value="">— Plan yok —</option>`+ROUTE.map(b=>`<option value="${b}"${v===b?' selected':''}>${b}${hasNote(b)?' 📝':''}</option>`).join('')+`<option value="${FREE}"${v===FREE?' selected':''}>Serbest / Ofis</option><option value="${OFF}"${v===OFF?' selected':''}>İzin</option>`;
+  const opts2=(v,first)=>`<option value="">— 2. şube yok —</option>`+ROUTE.filter(b=>b!==first).map(b=>`<option value="${b}"${v===b?' selected':''}>${b}${hasNote(b)?' 📝':''}</option>`).join('');
+  $('planCal').innerHTML=weeks.map((w,i)=>`<div class="wk">${i+1}. HAFTA</div>`+w.map(iso=>{
+    const e=plan.days[iso],d=dateOf(iso),v=e?e.b:'',v2=e&&e.b2?e.b2:'',real=ROUTE.includes(v);
+    let tag='';
+    if(real){
+      dayBr(e).filter(b=>ROUTE.includes(b)).forEach(b=>{
+        let tg='';
+        const went=visits.some(x=>x.dateRaw===iso&&x.branch===b);
+        if(went)tg='<span class="mini m-ok">✔ '+(v2?esc(b)+' ':'')+'Gidildi</span>';else if(iso<t)tg='<span class="mini m-miss">'+(v2?esc(b)+' ':'')+'Gidilmedi</span>';
+        if(hasNote(b))tg+=` <button class="x" style="padding:0 2px" onclick="showNotes('${b}')" title="${esc(b)} notları">📝</button>`;
+        if(tg)tag+=`<div>${tg}</div>`;
+      });
+    }
+    const second=real?((v2||show2.has(iso))
+      ?`<div class="r2"><select class="${v2?'has':''}" onchange="setPlanDay2('${iso}',this.value)">${opts2(v2,v)}</select></div>`
+      :`<button type="button" class="add2" onclick="open2('${iso}')">+ 2. şube ekle</button>`):'';
+    return `<div class="crow${iso===t?' today':''}${iso<t?' past':''}"><div class="dn"><small>${DSHORT[d.getDay()]}</small><b>${d.getDate()}</b></div>
+      <div class="sels"><select class="${real?'has':(v===FREE||v===OFF?'free':'')}" onchange="setPlanDay('${iso}',this.value)">${opts(v)}</select>${second}</div>${tag?`<div class="tags">${tag}</div>`:''}</div>`}).join('')).join('');
+
+  // Notlar
+  const nb=$('noteBranch'),keep=nb.value||modalBranch||'';
+  nb.innerHTML='<option value="">Şube seçin...</option>'+ROUTE.concat(['Merkez / Ofis']).map(b=>`<option value="${b}"${b===keep?' selected':''}>${b}${hasNote(b)?' 📝':''}</option>`).join('');
+  loadNote(true);renderNoteList();
+}
+function loadNote(keepText){
+  const b=$('noteBranch').value,ta=$('noteText');
+  ta.disabled=!b;
+  if(!keepText||document.activeElement!==ta)ta.value=b?(notes[b]||''):'';
+  $('noteSaved').textContent=b?'Yazdıkça otomatik kaydedilir':'Şubeye girince otomatik açılır';
+}
+function saveNote(){
+  const b=$('noteBranch').value;if(!b)return;
+  const v=$('noteText').value;
+  if(v.trim())notes[b]=v;else delete notes[b];
+  saveNotes();$('noteSaved').textContent='✓ Kaydedildi';renderNoteList();
+}
+function renderNoteList(){
+  const ks=Object.keys(notes).filter(hasNote);
+  $('noteList').innerHTML=ks.length?`<div class="wk" style="margin-top:14px">NOTU OLAN ŞUBELER</div>`+ks.map(b=>`<div class="it" onclick="editNoteFor('${b}')"><b>📍 ${esc(b)}</b><div>${esc(notes[b].replace(/\s+/g,' '))}</div></div>`).join(''):'';
+}
+function editNoteFor(b){
+  if($('tabPlan').style.display==='none')switchTab('plan');
+  $('noteBranch').value=b;loadNote();
+  $('notesCard').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>$('noteText').focus(),350);
+}
+
+// ---- Şubeye girince notları göster ----
+function showNotes(b){
+  modalBranch=b;$('mTitle').textContent='📍 '+b+' — Notların';
+  $('mBody').textContent=hasNote(b)?notes[b]:'Bu şube için not yok.';
+  $('modal').style.display='flex';
+}
+function closeModal(){$('modal').style.display='none'}
+function goEditNote(){const b=modalBranch;closeModal();editNoteFor(b)}
+function notesOnEntry(b){if(hasNote(b))showNotes(b)}
+
+// ---- Kontak sekmesi ek alanları ----
+function renderExtras(){
+  const t=todayIso(),pe=plan.days[t],o=openVisit(),h=$('planHint'),sel=$('branchSel');
+  if(pe&&(ROUTE.includes(pe.b)||pe.b==='Merkez / Ofis')){
+    const brs=dayBr(pe);
+    h.innerHTML=`<div class="hint">📅 Bugünkü plan: ${brs.map(b=>`<b>${esc(b)}</b>${o?'':` <button class="chip" onclick="pickPlanned('${b}')">Seç</button>`}`).join(' + ')}</div>`;
+    if(!o&&!sel.value)sel.value=pe.b;
+  }else if(pe&&pe.b===FREE)h.innerHTML='<div class="hint">📅 Bugün: Serbest / Ofis günü</div>';
+  else if(pe&&pe.b===OFF)h.innerHTML='<div class="hint">📅 Bugün: İzin</div>';
+  else h.innerHTML='';
+  const ln=$('liveNotes');
+  ln.innerHTML=o?(hasNote(o.branch)?`<div class="notebox"><h4>📝 ${esc(o.branch)} notların</h4>${esc(notes[o.branch])}</div>`:`<div class="hint">Bu şube için not yok. <button class="linkbtn" onclick="editNoteFor('${o.branch}')">Not ekle</button></div>`):'';
+}
+function pickPlanned(b){const pe=plan.days[todayIso()];if(pe)$('branchSel').value=b||pe.b}
+
+// ---- Başlat ----
+$('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('chips').innerHTML=BRANCHES.map(b=>`<button type="button" class="chip" onclick="addRoute('${b}')">+ ${b}</button>`).join('');
+cancelEdit();render();
+setInterval(tick,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){$('today').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});render()}});
+</script>
+</body>
+</html>
